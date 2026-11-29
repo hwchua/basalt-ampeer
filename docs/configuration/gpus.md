@@ -15,23 +15,13 @@ in `basalt` itself, in `basalt-bench` and in `basalt-probe`.
 - Cards are numbered as `nvidia-smi` numbers them. The first card listed is the main card; `all` is every visible card in order, so
   GPU 0 is the main card. When `CUDA_VISIBLE_DEVICES` is set, the numbers count within its list.
 - The main card must be Blackwell (sm_120). A later card must be sm_120 too, except a peer card of sm_89 (Ada) in a build with
-  `-DPEER_ADA=ON` or sm_86 (Ampere) in one with `-DPEER_AMPERE=ON` ([older peer card](#an-older-peer-card)).
+  `-DPEER_ADA=ON` or sm_86 / sm_80 (Ampere) in one with `-DPEER_AMPERE=ON` ([older peer card](#an-older-peer-card)).
 - A number past the visible cards or a card listed twice stops the start with an error.
 - **Idle cards:** with `gpu` unset and more cards visible, every model warns once at start (`GPU 1 (RTX 5060 Ti) unused; to use
   more cards set gpu (0,1 or all) and gpu-mode`), in the CLI, the server and the bench. It is a warning, not an error. Naming a
   card (`gpu 0`) is a choice and prints nothing.
 - **Refused values:** `gpu: auto`, a `gpu` list without a `gpu-mode`, and per-card tuning flags are errors, with the
   valid forms in the message ([upgrading](../changelog/0.5.7.md#upgrading)).
-=======
-| not set | GPU 0 alone; one warning at start names the other visible cards | GPU 0 |
-| `"0,1"`, `"1,0"`, ... | exactly these, in this order | the first one listed |
-| `"auto"` | every visible Blackwell (sm_120) card, and the older cards the build takes as expert tiers (`-DPEER_ADA=ON`: sm_89; `-DPEER_AMPERE=ON`: sm_86 and sm_80); any other card is skipped with one line naming it | the one with the most memory bandwidth, then the most VRAM |
-
-Cards are numbered as `nvidia-smi` numbers them. When `CUDA_VISIBLE_DEVICES` is set, the numbers count within its list
-(`CUDA_VISIBLE_DEVICES=1,0` makes `gpu 0` the card `nvidia-smi` calls 1), and its numbers are read as `nvidia-smi`'s
-too. A number past the visible cards, a card listed twice, a first card that is not sm_120, or a later card that is
-neither sm_120 nor an architecture the build takes as a peer (above) stops the start with an error.
->>>>>>> 11401b74 (docs: the GPUs page names both older peer architectures and the head share)
 
 ```
 gpus: peer; RTX 5090 (nvidia-smi 0) main, share 0.80; RTX 5060 Ti (nvidia-smi 1) peer, share 0.20 (bandwidth)
