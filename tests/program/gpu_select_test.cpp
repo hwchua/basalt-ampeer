@@ -240,7 +240,21 @@ int main() {
         CHECK_STR(pick("all", v, "peer").error, "gpu-mode peer: GPU 1 (RTX 4060 Ti) is sm_89; peer takes sm_89 in a -DPEER_ADA=ON build");
 #endif
     }
-    // A laptop's own card beside a desktop card in an enclosure: the order is the user's, and unset is GPU 0 alone.
+    // A data-centre Ampere card (sm_80): the Ampere option covers the line, not only sm_86
+    {
+        const std::vector<GpuCard> v = {card(0, "RTX 5090", 12, kOursMinor, 1792, 32), card(1, "A100-PCIE-40GB", 8, 0, 1555, 40)};
+        CHECK_STR(pick("1,0", v).error, "gpu 1,0: GPU 1 (A100-PCIE-40GB) is sm_80; the main card must be " + kOurs);
+#if defined(BASALT_PEER_AMPERE)
+        CHECK_STR(cards(pick("0,1", v, "peer")), "0,1");
+        CHECK_STR(cards(pick("", v)), "0");
+#else
+        CHECK_STR(pick("0,1", v, "peer").error,
+                  "gpu-mode peer: GPU 1 (A100-PCIE-40GB) is sm_80; peer takes sm_86 / sm_80 in a -DPEER_AMPERE=ON build");
+        CHECK_STR(cards(pick("", v)), "0");
+#endif
+    }
+    // A laptop's own card beside a desktop card in an enclosure: the desktop card's bandwidth makes it main; the
+    // laptop card is the first visible, so it runs alone when nothing is set.
     {
         const std::vector<GpuCard> v = {card(0, "RTX 5080 Laptop GPU", 12, kOursMinor, 896, 16), card(1, "RTX 5090", 12, kOursMinor, 1792, 32)};
         CHECK_STR(cards(pick("1,0", v, "peer")), "1,0");
