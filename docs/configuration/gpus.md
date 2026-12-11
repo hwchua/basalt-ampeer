@@ -201,8 +201,11 @@ Without a flag, or for any other pre-Blackwell card, the card is refused at the 
 - Flash-Next, GLM-5.3-Flash, DeepSeek and Hy4-flash take an sm_89 peer (DeepSeek and Hy4-flash stage their prompt-share
   activation there too); the 27B and Inkling refuse the card (`gpu-mode peer: GPU 1 (RTX 4060 Ti) is sm_89; Qwen3.8-27B runs peer on sm_120 cards`).
   Split and tensor need sm_120 cards
-  (`gpu-mode split: GPU 1 (RTX 4060 Ti) is sm_89; split and tensor run on sm_120 cards`). The same acceptance applies to an
-  sm_86/sm_80 peer in a `-DPEER_AMPERE=ON` build: the models above take it, the 27B and Inkling refuse it.
+  (`gpu-mode split: GPU 1 (RTX 4060 Ti) is sm_89; split and tensor run on sm_120 cards`). An sm_86/sm_80 peer in a
+  `-DPEER_AMPERE=ON` build is accepted at the start by every model that runs peer; the fork's tested scope is the Qwen4
+  family — Qwen4-35B-A3B and Flash-Next — whose peer kernels are compiled for the older archs. The rest are unverified
+  there: DeepSeek's and Hy4-flash's peer kernels are compiled for them too, GLM-5.3-Flash's prompt-share step, the 27B's
+  and Inkling's peer paths are not, and an uncompiled kernel fails at the first peer launch, not at the start.
 
 Three or more cards are community-tested: the path is checked on two cards. Reports from machines with three or four cards are
 welcome ([community](../community.md)).
